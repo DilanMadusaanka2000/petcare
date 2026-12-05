@@ -3,6 +3,9 @@ package com.petcare.auth.controller;
 import com.petcare.auth.dto.request.RegistrationRequest;
 import com.petcare.auth.dto.response.RegistrationResponse;
 import com.petcare.auth.service.RegistrationService;
+import com.petcare.auth.dto.request.EmailVerificationRequest;
+import com.petcare.auth.dto.response.RegistrationTokenResponse;
+import com.petcare.auth.service.EmailVerificationService;
 
 import jakarta.validation.Valid;
 
@@ -18,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final RegistrationService registrationService;
+    private final EmailVerificationService emailVerificationService;
 
     @PostMapping("/register")
     public ResponseEntity<RegistrationResponse> register(
@@ -29,5 +33,24 @@ public class AuthController {
         return ResponseEntity
                 .status(HttpStatus.ACCEPTED)
                 .body(response);
+    }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<RegistrationTokenResponse> verifyEmail(
+            @Valid @RequestBody EmailVerificationRequest request) {
+
+        String token = emailVerificationService.verifyEmail(
+                request.getEmail(),
+                request.getOtp()
+        );
+
+        RegistrationTokenResponse response =
+                new RegistrationTokenResponse(
+                        token,
+                        900,
+                        "Email verified successfully"
+                );
+
+        return ResponseEntity.ok(response);
     }
 }

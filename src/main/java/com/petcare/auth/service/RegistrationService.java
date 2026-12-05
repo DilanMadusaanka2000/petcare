@@ -10,7 +10,6 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -19,19 +18,16 @@ public class RegistrationService {
 
     private final UserRepository userRepository;
 
-    @Transactional
+    private final EmailVerificationService emailVerificationService;
+
     public RegistrationResponse register(RegistrationRequest request) {
 
-        // Normalize email
         String email = request.getEmail()
                 .trim()
                 .toLowerCase();
 
-        // Normalize phone number formatting
-        String phoneNumber = request.getPhoneNumber()
-                .trim();
+        String phoneNumber = request.getPhoneNumber().trim();
 
-        // Check existing email
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -39,7 +35,6 @@ public class RegistrationService {
             );
         }
 
-        // Check existing phone number
         if (userRepository.existsByPhoneNumber(phoneNumber)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -47,22 +42,22 @@ public class RegistrationService {
             );
         }
 
-        // Create new user
         User user = new User();
 
         user.setEmail(email);
         user.setPhoneNumber(phoneNumber);
-
         user.setStatus(UserStatus.PENDING_VERIFICATION);
         user.setEmailVerified(false);
 
-        // Save user in PostgreSQL
+        // Save the pending user first.
         User savedUser = userRepository.save(user);
 
-        // Return response
+        // Generate and send the email OTP.
+        emailVerificationService.sendInitialOtp(savedUser);
+
         return new RegistrationResponse(
                 savedUser.getId(),
-                "Registration initiated successfully"
+                "Verification OTP sent successfully"
         );
     }
 }

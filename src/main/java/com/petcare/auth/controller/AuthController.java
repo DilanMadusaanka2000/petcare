@@ -14,6 +14,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.petcare.auth.dto.request.LoginOtpRequest;
+import com.petcare.auth.dto.request.LoginOtpVerificationRequest;
+import com.petcare.auth.dto.response.LoginResponse;
+import com.petcare.auth.service.LoginService;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -22,6 +26,7 @@ public class AuthController {
 
     private final RegistrationService registrationService;
     private final EmailVerificationService emailVerificationService;
+    private final LoginService loginService;
 
     @PostMapping("/register")
     public ResponseEntity<RegistrationResponse> register(
@@ -50,6 +55,34 @@ public class AuthController {
                         900,
                         "Email verified successfully"
                 );
+
+        return ResponseEntity.ok(response);
+    }
+
+    // Request login OTP
+
+    @PostMapping("/login/request-otp")
+    public ResponseEntity<String> requestLoginOtp(
+            @Valid @RequestBody LoginOtpRequest request) {
+
+        loginService.requestOtp(request.getEmail());
+
+        return ResponseEntity.ok(
+                "If the account is eligible, a login OTP will be sent."
+        );
+    }
+
+
+// Verify login OTP
+
+    @PostMapping("/login/verify-otp")
+    public ResponseEntity<LoginResponse> verifyLoginOtp(
+            @Valid @RequestBody LoginOtpVerificationRequest request) {
+
+        LoginResponse response = loginService.verifyOtp(
+                request.getEmail(),
+                request.getOtp()
+        );
 
         return ResponseEntity.ok(response);
     }

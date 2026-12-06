@@ -18,6 +18,7 @@ import com.petcare.auth.dto.request.LoginOtpRequest;
 import com.petcare.auth.dto.request.LoginOtpVerificationRequest;
 import com.petcare.auth.dto.response.LoginResponse;
 import com.petcare.auth.service.LoginService;
+import com.petcare.auth.dto.request.RefreshTokenRequest;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -85,5 +86,29 @@ public class AuthController {
         );
 
         return ResponseEntity.ok(response);
+    }
+    // Refresh access token
+
+    @PostMapping("/refresh")
+    public ResponseEntity<LoginResponse> refreshToken(
+            @Valid @RequestBody RefreshTokenRequest request) {
+
+        LoginResponse response = loginService.refresh(
+                request.getRefreshToken()
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
+
+// Logout
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(
+            @Valid @RequestBody RefreshTokenRequest request) {
+
+        loginService.logout(request.getRefreshToken());
+
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,6 +1,6 @@
 package com.petcare.notification.email;
 
-import com.petcare.notification.email.template.EmailTemplates;
+import com.petcare.notification.template.EmailTemplates;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
@@ -16,11 +16,14 @@ public class EmailService {
     @Value("${app.email.from-address}")
     private String fromAddress;
 
+    @Value("${app.email.from-name}")
+    private String fromName;
+
     public void sendVerificationOtp(String recipient, String otp) {
 
         SimpleMailMessage message = new SimpleMailMessage();
 
-        message.setFrom(fromAddress);
+        message.setFrom(fromName + " <" + fromAddress + ">");
         message.setTo(recipient);
 
         message.setSubject(
@@ -28,7 +31,7 @@ public class EmailService {
         );
 
         message.setText(
-                EmailTemplates.verificationOtp(otp, "PetCare")
+                EmailTemplates.verificationOtp(otp, fromName)
         );
 
         mailSender.send(message);

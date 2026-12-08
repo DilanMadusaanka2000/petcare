@@ -92,7 +92,7 @@ public class EmailVerificationService {
     private String otpHmacSecret;
 
 
-    // STEP 1: Send initial OTP
+    // Send initial OTP
 
     public void sendInitialOtp(User user) {
 
@@ -127,15 +127,16 @@ public class EmailVerificationService {
                 // Preserve the original exception.
             }
 
-            throw new IllegalStateException(
-                    "Unable to initiate email verification",
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Unable to send verification email. Check the SMTP configuration and try again.",
                     exception
             );
         }
     }
 
 
-    // STEP 2: Verify OTP and issue registration token
+    // Verify OTP and issue registration token
 
     public String verifyEmail(String email, String otp) {
 

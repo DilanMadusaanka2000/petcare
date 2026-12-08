@@ -10,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import io.minio.GetPresignedObjectUrlArgs;
+import io.minio.http.Method;
 
 import java.io.InputStream;
 
@@ -71,4 +73,18 @@ public class MinioStorageService {
                         .build()
         );
     }
+
+
+    public String generateDownloadUrl(String objectKey) throws Exception {
+
+        return minioClient.getPresignedObjectUrl(
+                GetPresignedObjectUrlArgs.builder()
+                        .method(Method.GET)
+                        .bucket(bucketName)
+                        .object(objectKey)
+                        .expiry(15 * 60)
+                        .build()
+        );
+    }
+
 }

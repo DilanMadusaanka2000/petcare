@@ -4,6 +4,7 @@ package com.petcare.user.controller;
 import com.petcare.storage.service.MinioStorageService;
 import com.petcare.user.model.UserProfile;
 import com.petcare.user.repository.UserProfileRepository;
+import com.petcare.user.service.UserProfileService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -12,6 +13,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import com.petcare.user.dto.response.ProfileImageUrlResponse;
+import com.petcare.user.service.UserProfileService;
+import org.springframework.web.bind.annotation.GetMapping;
 
 import java.util.Map;
 import java.util.UUID;
@@ -23,6 +27,7 @@ public class ProfileImageController {
 
     private final MinioStorageService storageService;
     private final UserProfileRepository userProfileRepository;
+    private final UserProfileService userProfileService;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Map<String, String>> uploadProfileImage(
@@ -98,4 +103,18 @@ public class ProfileImageController {
                 )
         );
     }
+
+
+    @GetMapping
+    public ResponseEntity<ProfileImageUrlResponse> getProfileImageUrl(
+            Authentication authentication) {
+
+        UUID userId = UUID.fromString(authentication.getName());
+
+        ProfileImageUrlResponse response =
+                userProfileService.getMyProfileImageUrl(userId);
+
+        return ResponseEntity.ok(response);
+    }
+
 }

@@ -3,6 +3,17 @@ package com.petcare.user.controller;
 import com.petcare.user.dto.request.UserProfileCreateRequest;
 import com.petcare.user.dto.response.UserProfileResponse;
 import com.petcare.user.service.UserProfileService;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import com.petcare.user.dto.request.UserProfileUpdateRequest;
+import com.petcare.user.dto.response.UserProfileResponse;
+import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PutMapping;
+
+
+import java.util.UUID;
 
 import jakarta.validation.Valid;
 
@@ -49,4 +60,32 @@ public class UserProfileController {
                 .status(HttpStatus.CREATED)
                 .body(response);
     }
+    @GetMapping("/me")
+    public ResponseEntity<UserProfileResponse> getMyProfile(
+            Authentication authentication) {
+
+        UUID userId = UUID.fromString(authentication.getName());
+
+        UserProfileResponse response =
+                userProfileService.getMyProfile(userId);
+
+        return ResponseEntity.ok(response);
+    }
+
+
+    @PutMapping("/me")
+    public ResponseEntity<UserProfileResponse> updateMyProfile(
+            Authentication authentication,
+            @Valid @RequestBody UserProfileUpdateRequest request) {
+
+        // Get authenticated user's UUID from JWT
+        UUID userId = UUID.fromString(authentication.getName());
+
+        // Update profile
+        UserProfileResponse response =
+                userProfileService.updateMyProfile(userId, request);
+
+        return ResponseEntity.ok(response);
+    }
+
 }
